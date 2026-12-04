@@ -1,0 +1,14 @@
+{
+  "manifestVersion": "1.1",
+  "channelItems": [{
+    "id": "Microsoft.VisualStudio.Manifests.VisualStudio",
+    "version": "16.0.37903.5",
+    "type": "Manifest",
+    "payloads": [{
+      "fileName": "VisualStudio.vsman",
+      "sha256": "42474461a80f0ceb489e53cb395fccb1dc3af0646dc5a6fe04fc59e59920eddc",
+      "size": 19253442,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/9dacffc2-1f48-4c30-82da-123d3fe0e842/42474461a80f0ceb489e53cb395fccb1dc3af0646dc5a6fe04fc59e59920eddc/VisualStudio.vsman"
+    }]
+  }]
+}

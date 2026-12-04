@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="$(var.ProductId)" Name="ScreenLink" Language="$(var.Language)"
+    Codepage="$(var.Codepage)" Manufacturer="ScreenLink" Version="$(var.Version)" UpgradeCode="F42F9CB9-188D-4EA1-97D0-330BA66D0865">
+    <Package InstallerVersion="500" SummaryCodepage="$(var.Codepage)" Compressed="yes" InstallScope="perMachine" Platform="x64"/>
+    <MajorUpgrade Schedule="afterInstallInitialize" AllowSameVersionUpgrades="yes" DowngradeErrorMessage="!(loc.NewerVersion)"/>
+    <MediaTemplate EmbedCab="yes"/>
+    <Icon Id="ScreenLink.ico" SourceFile="app.ico"/>
+    <Property Id="ARPPRODUCTICON" Value="ScreenLink.ico"/>
+    <Condition Message="!(loc.RequiresWindows)">Installed OR (VersionNT64 AND (VersionNT64 &gt; 601 OR (VersionNT64 = 601 AND ServicePackLevel &gt;= 1)))</Condition>
+    <Property Id="STARTATLOGIN" Secure="yes"/>
+    <Property Id="REGISTEREDSTARTUP"><RegistrySearch Id="ReadRun" Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="ScreenLink" Type="raw" Win64="yes"/></Property>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="MachineFolder" Name="ScreenLink">
+          <Component Id="LoginPreference" Guid="" Win64="yes">
+            <Condition><![CDATA[NOT Installed AND STARTATLOGIN = "1" AND NOT REGISTEREDSTARTUP AND NOT (&AdminLogin=3)]]></Condition>
+            <RegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="ScreenLink"
+                           Type="string" Value="&quot;[MachineFolder]ScreenLink.exe&quot; --tray" KeyPath="yes"/>
+          </Component>
+          <Component Id="MachineIntegration" Guid="F92DF351-2481-48FB-97ED-EFDC1FE76F0F" Win64="yes">
+            <File Id="AdminBridge" Name="ScreenLink.Startup.dll" Source="$(var.StartupDll)" KeyPath="yes"/>
+            <RegistryValue Root="HKLM" Key="SOFTWARE\ScreenLink\Machine" Name="Product" Value="[ProductCode]" Type="string"/>
+          </Component>
+          <Component Id="LoginOwner" Guid="9739CC18-A24E-45D5-9B3E-C27E849EA025" Win64="yes">
+            <RegistryValue Root="HKLM" Key="SOFTWARE\ScreenLink\Machine" Name="Owner" Value="[TaskOwner]" Type="string" KeyPath="yes"/>
+            <RemoveRegistryValue Id="RemoveNormalLogin" Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="ScreenLink"/>
+          </Component>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Component Id="Menu" Guid="89679779-79FB-4484-85B9-94D60FD80E12" Win64="yes">
+          <Shortcut Id="MenuShortcut" Name="ScreenLink" Target="[#$(var.ExecutableId)]" WorkingDirectory="MachineFolder" Icon="ScreenLink.ico"/>
+          <RegistryValue Root="HKLM" Key="SOFTWARE\ScreenLink\Machine" Name="Menu" Type="integer" Value="1" KeyPath="yes"/>
+        </Component>
+      </Directory>
+      <Directory Id="DesktopFolder">
+        <Component Id="Desktop" Guid="4B54C590-152D-483C-B506-C55535814526" Win64="yes">
+          <Shortcut Id="DesktopShortcut" Name="ScreenLink" Target="[#$(var.ExecutableId)]" WorkingDirectory="MachineFolder" Icon="ScreenLink.ico"/>
+          <RegistryValue Root="HKLM" Key="SOFTWARE\ScreenLink\Machine" Name="Desktop" Type="integer" Value="1" KeyPath="yes"/>
+        </Component>
+      </Directory>
+      <Directory Id="System64Folder"/>
+    </Directory>
+    <Feature Id="Application" Level="1" Title="ScreenLink" Absent="disallow"><ComponentGroupRef Id="Payload"/><ComponentRef Id="MachineIntegration"/><ComponentRef Id="LoginPreference"/></Feature>
+    <Feature Id="AdminLogin" Level="2" Title="!(loc.AdminLogin)"><ComponentRef Id="LoginOwner"/></Feature>
+    <Feature Id="StartMenuLink" Level="1" Title="!(loc.StartShortcut)"><ComponentRef Id="Menu"/></Feature>
+    <Feature Id="DesktopLink" Level="2" Title="!(loc.DesktopShortcut)"><ComponentRef Id="Desktop"/></Feature>
+    <Property Id="EXISTINGOWNER"><RegistrySearch Id="ReadOwner" Root="HKLM" Key="SOFTWARE\ScreenLink\Machine" Name="Owner" Type="raw" Win64="yes"/></Property>
+    <Property Id="EXISTINGDESKTOP"><RegistrySearch Id="ReadDesktop" Root="HKLM" Key="SOFTWARE\ScreenLink\Machine" Name="Desktop" Type="raw" Win64="yes"/></Property>
+    <Property Id="EXISTINGMENU"><RegistrySearch Id="ReadMenu" Root="HKLM" Key="SOFTWARE\ScreenLink\Machine" Name="Menu" Type="raw" Win64="yes"/></Property>
+    <Binary Id="StartupCA" SourceFile="$(var.StartupDll)"/>
+    <CustomAction Id="CheckLocation" BinaryKey="StartupCA" DllEntry="CheckLocation" Return="check"/>
+    <CustomAction Id="CheckAdmin" BinaryKey="StartupCA" DllEntry="CheckAdmin" Execute="immediate" Return="check"/>
+    <SetProperty Id="TaskOwner" Value="[UserSID]" After="CostFinalize" Sequence="execute"/>
+    <CustomAction Id="UseExistingOwner" Property="TaskOwner" Value="[EXISTINGOWNER]"/>
+    <CustomAction Id="CreateLogin" BinaryKey="StartupCA" DllEntry="InstallTask" Execute="deferred" Impersonate="no" Return="check"/>
+    <CustomAction Id="DeleteLogin" BinaryKey="StartupCA" DllEntry="RemoveTask" Execute="deferred" Impersonate="no" Return="check"/>
+    <CustomAction Id="UndoCreate" BinaryKey="StartupCA" DllEntry="RemoveTask" Execute="rollback" Impersonate="no" Return="check"/>
+    <CustomAction Id="UndoDelete" BinaryKey="StartupCA" DllEntry="InstallTask" Execute="rollback" Impersonate="no" Return="check"/>
+    <SetProperty Id="CreateLogin" Value="[TaskOwner]" Before="InstallInitialize" Sequence="execute"/>
+    <SetProperty Id="DeleteLogin" Value="[TaskOwner]" Before="InstallInitialize" Sequence="execute"/>
+    <SetProperty Id="UndoCreate" Value="[TaskOwner]" Before="InstallInitialize" Sequence="execute"/>
+    <SetProperty Id="UndoDelete" Value="[TaskOwner]" Before="InstallInitialize" Sequence="execute"/>
+    <InstallExecuteSequence>
+      <Custom Action="RemoveOwnedStartup" After="InstallFinalize">REMOVE~="ALL" AND NOT UPGRADINGPRODUCTCODE AND (REGISTEREDSTARTUP ~= WindowStartup OR REGISTEREDSTARTUP ~= TrayStartup)</Custom>
+      <Custom Action="CheckLocation" Before="InstallInitialize">NOT REMOVE~="ALL"</Custom>
+      <Custom Action="UseExistingOwner" After="SetTaskOwner">EXISTINGOWNER</Custom>
+      <Custom Action="UndoDelete" Before="DeleteLogin"><![CDATA[&AdminLogin=2 AND !AdminLogin=3]]></Custom>
+      <Custom Action="DeleteLogin" Before="RemoveFiles"><![CDATA[&AdminLogin=2 AND !AdminLogin=3]]></Custom>
+      <Custom Action="UndoCreate" Before="CreateLogin"><![CDATA[&AdminLogin=3 AND !AdminLogin<>3]]></Custom>
+      <Custom Action="CreateLogin" After="InstallFiles"><![CDATA[$LoginOwner=3]]></Custom>
+    </InstallExecuteSequence>
+    <SetProperty Id="WindowStartup" Value="&quot;[MachineFolder]ScreenLink.exe&quot;" After="CostFinalize" Sequence="execute"/>
+    <SetProperty Id="TrayStartup" Value="&quot;[MachineFolder]ScreenLink.exe&quot; --tray" After="CostFinalize" Sequence="execute"/>
+    <CustomAction Id="RemoveOwnedStartup" Directory="System64Folder" Execute="immediate" Return="check"
+                  ExeCommand="&quot;[System64Folder]reg.exe&quot; delete HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v ScreenLink /f /reg:64"/>
+    <SetProperty Id="ARPINSTALLLOCATION" Value="[MachineFolder]" After="CostFinalize" Sequence="execute"/>
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="!(loc.OpenInstalled)"/>
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1"/>
+    <Property Id="WixShellExecTarget" Value="[#$(var.ExecutableId)]"/>
+    <CustomAction Id="OpenNormal" BinaryKey="WixCA" DllEntry="WixShellExec" Return="ignore" Impersonate="yes"/>
+    <CustomAction Id="OpenTray" BinaryKey="StartupCA" DllEntry="StartInTray" Return="check" Impersonate="yes"/>
+    <UIRef Id="WixUI_Common"/>
+    <UI>
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Tahoma" Size="8"/>
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Tahoma" Size="12"/>
+      <TextStyle Id="WixUI_Font_Title" FaceName="Tahoma" Size="9" Bold="yes"/>
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal"/>
+      <Property Id="WixUI_Mode" Value="Minimal"/>
+      <Property Id="ARPNOMODIFY" Value="1"/>
+      <DialogRef Id="ErrorDlg"/><DialogRef Id="FatalError"/><DialogRef Id="FilesInUse"/>
+      <DialogRef Id="MsiRMFilesInUse"/><DialogRef Id="PrepareDlg"/><DialogRef Id="ProgressDlg"/>
+      <DialogRef Id="ResumeDlg"/><DialogRef Id="UserExit"/>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog" Value="Return" Order="999">1</Publish>
+      <Publish Dialog="MaintenanceWelcomeDlg" Control="Next" Event="NewDialog" Value="MaintenanceTypeDlg">1</Publish>
+      <Publish Dialog="MaintenanceTypeDlg" Control="RepairButton" Event="NewDialog" Value="VerifyReadyDlg">1</Publish>
+      <Publish Dialog="MaintenanceTypeDlg" Control="RemoveButton" Event="NewDialog" Value="VerifyReadyDlg">1</Publish>
+      <Publish Dialog="MaintenanceTypeDlg" Control="Back" Event="NewDialog" Value="MaintenanceWelcomeDlg">1</Publish>
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="MaintenanceTypeDlg">1</Publish>
+      <Dialog Id="LanguageDlg" Width="245" Height="95" Title="ScreenLink">
+        <Control Id="Prompt" Type="Text" X="15" Y="15" Width="215" Height="19" Text="Setup language / Язык установки"/>
+        <Control Id="English" Type="PushButton" X="15" Y="53" Width="100" Height="20" Default="yes" Text="English">
+          <Publish Event="EndDialog" Value="Return" Order="32000">1</Publish>
+        </Control>
+        <Control Id="Russian" Type="PushButton" X="130" Y="53" Width="100" Height="20" Text="Русский">
+          <Publish Property="ProductLanguage" Value="1049" Order="1">1</Publish>
+          <Publish Event="EndDialog" Value="Return" Order="32000">1</Publish>
+        </Control>
+      </Dialog>
+      <Dialog Id="SignInOptions" Width="370" Height="270" Title="[ProductName]">
+        <Control Id="Title" Type="Text" X="18" Y="14" Width="334" Height="18" Text="{\WixUI_Font_Title}!(loc.OptionsTitle)"/>
+        <Control Id="Where" Type="Text" X="18" Y="41" Width="334" Height="24" Text="!(loc.MachineLocation)"/>
+        <Control Id="Menu" Type="CheckBox" X="18" Y="74" Width="334" Height="17" Property="StartMenuChoice" CheckBoxValue="1" Text="!(loc.StartShortcut)"/>
+        <Control Id="Desktop" Type="CheckBox" X="18" Y="96" Width="334" Height="17" Property="DesktopChoice" CheckBoxValue="1" Text="!(loc.DesktopShortcut)"/>
+        <Control Id="Login" Type="CheckBox" X="18" Y="117" Width="334" Height="17" Property="STARTATLOGIN" CheckBoxValue="1" Text="!(loc.Login)">
+          <Condition Action="disable">AdminChoice OR REGISTEREDSTARTUP</Condition>
+          <Condition Action="enable">NOT AdminChoice AND NOT REGISTEREDSTARTUP</Condition>
+        </Control>
+        <Control Id="Admin" Type="CheckBox" X="18" Y="140" Width="334" Height="20" Property="AdminChoice" CheckBoxValue="1" Text="!(loc.AdminLogin)">
+          <Publish Property="STARTATLOGIN" Value="{}">AdminChoice</Publish>
+          <Condition Action="disable">NOT CanChooseAdmin OR (EXISTINGOWNER AND EXISTINGOWNER &lt;&gt; UserSID)</Condition>
+        </Control>
+        <Control Id="Help" Type="Text" X="30" Y="165" Width="316" Height="62" Text="!(loc.AdminHelp)"/>
+        <Control Id="Line" Type="Line" X="0" Y="234" Width="370" Height="0"/>
+        <Control Id="Install" Type="PushButton" X="210" Y="243" Width="86" Height="17" Default="yes" ElevationShield="yes" Text="!(loc.InstallMachine)">
+          <Publish Event="AddLocal" Value="AdminLogin">AdminChoice</Publish><Publish Event="Remove" Value="AdminLogin">NOT AdminChoice</Publish>
+          <Publish Event="AddLocal" Value="StartMenuLink">StartMenuChoice</Publish><Publish Event="Remove" Value="StartMenuLink">NOT StartMenuChoice</Publish>
+          <Publish Event="AddLocal" Value="DesktopLink">DesktopChoice</Publish><Publish Event="Remove" Value="DesktopLink">NOT DesktopChoice</Publish>
+          <Publish Event="EndDialog" Value="Return">1</Publish>
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="303" Y="243" Width="56" Height="17" Cancel="yes" Text="!(loc.WixUICancel)">
+          <Publish Event="SpawnDialog" Value="CancelDlg">1</Publish>
+        </Control>
+      </Dialog>
+      <InstallUISequence>
+        <Show Dialog="LanguageDlg" After="CostFinalize">1</Show>
+        <Custom Action="CheckAdmin" Before="SignInOptions">NOT Installed</Custom>
+        <Show Dialog="SignInOptions" Before="ProgressDlg">NOT Installed</Show>
+      </InstallUISequence>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="OpenTray" Order="1">NOT Installed AND AdminChoice AND WIXUI_EXITDIALOGOPTIONALCHECKBOX</Publish>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="OpenNormal" Order="2">NOT Installed AND NOT AdminChoice AND WIXUI_EXITDIALOGOPTIONALCHECKBOX</Publish>
+    </UI>
+    <SetProperty Id="AdminChoice" Value="1" Before="CheckAdmin" Sequence="ui">EXISTINGOWNER</SetProperty>
+    <SetProperty Id="STARTATLOGIN" Value="1" Before="CheckAdmin" Sequence="ui">REGISTEREDSTARTUP AND NOT EXISTINGOWNER</SetProperty>
+    <SetProperty Id="DesktopChoice" Value="1" Before="CheckAdmin" Sequence="ui">EXISTINGDESKTOP</SetProperty>
+    <SetProperty Id="StartMenuChoice" Value="1" Before="CheckAdmin" Sequence="ui">NOT WIX_UPGRADE_DETECTED OR EXISTINGMENU</SetProperty>
+  </Product>
+</Wix>

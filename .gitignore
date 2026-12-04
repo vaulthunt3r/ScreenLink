@@ -1,0 +1,16 @@
+/.tools/
+/target/
+/checks/results/
+/dist/
+/output/
+/checks/evidence/
+/checks/tmp/
+__pycache__/
+*.pyc
+# Historical lab notes and release-specific probe wrappers
+/checks/*.md
+!/checks/*-PROTOCOL.md
+/checks/validate-*.ps1
+/checks/input-portable-readme.txt
+/checks/lan-portable-readme.txt
+/checks/portable-readme.txt

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WixLocalization xmlns="http://schemas.microsoft.com/wix/2006/localization" Culture="en-us" Codepage="1251">
+  <String Id="InstallMachine">Install</String>
+  <String Id="MachineLocation">Install ScreenLink for this computer in [MachineFolder].</String>
+  <String Id="AdminLogin">Run as administrator at sign-in (in the system tray)</String>
+  <String Id="AdminHelp">For an administrator account using elevated apps such as Double Commander. Windows authorizes setup once. ScreenLink then starts in the tray at sign-in. The elevated profile requires pairing your computers once.</String>
+  <String Id="OpenInstalled">Start ScreenLink now (in the tray if administrator startup is enabled)</String>
+  <String Id="NewerVersion">A newer version of ScreenLink is already installed.</String>
+  <String Id="RequiresWindows">ScreenLink requires 64-bit Windows 7 SP1 or later.</String>
+  <String Id="OptionsTitle">Shortcuts and startup</String>
+  <String Id="CurrentUser">These choices apply to your Windows account.</String>
+  <String Id="StartShortcut">Create a Start menu shortcut</String>
+  <String Id="DesktopShortcut">Create a desktop shortcut</String>
+  <String Id="Login">Start ScreenLink in the system tray when I sign in</String>
+  <String Id="KeepLogin">Your existing Windows startup entry will be kept. You can change it on the General page of ScreenLink settings.</String>
+  <String Id="OpenNow">Open the ScreenLink window now</String>
+</WixLocalization>

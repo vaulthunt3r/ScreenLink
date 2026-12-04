@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="$(var.ProductId)" Name="ScreenLink" Language="$(var.Language)" Codepage="$(var.Codepage)" Manufacturer="ScreenLink"
+           Version="$(var.Version)" UpgradeCode="55B147CA-4CFB-4A5B-9B93-1553C8A80112">
+    <Package InstallerVersion="500" SummaryCodepage="$(var.Codepage)" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited" Platform="x64"/>
+    <MajorUpgrade Schedule="afterInstallInitialize" AllowSameVersionUpgrades="yes" DowngradeErrorMessage="!(loc.NewerVersion)"/>
+    <MediaTemplate EmbedCab="yes"/>
+    <Condition Message="!(loc.RequiresWindows)">Installed OR (VersionNT64 AND (VersionNT &gt; 601 OR (VersionNT = 601 AND ServicePackLevel &gt;= 1)))</Condition>
+    <Icon Id="ScreenLink.ico" SourceFile="app.ico"/>
+    <Property Id="ARPPRODUCTICON" Value="ScreenLink.ico"/>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="UserPrograms" Name="Programs">
+          <Directory Id="INSTALLFOLDER" Name="ScreenLink">
+            <!-- Seed the user's preference once. A repair must not recreate a Run value the user removed. -->
+            <Component Id="LoginPreference" Guid="" Win64="yes">
+              <Condition>NOT Installed AND STARTATLOGIN = "1" AND NOT REGISTEREDSTARTUP</Condition>
+              <RegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="ScreenLink"
+                             Type="string" Value="&quot;[INSTALLFOLDER]ScreenLink.exe&quot; --tray" KeyPath="yes"/>
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Component Id="StartShortcut" Guid="F6EA1021-5F91-44AB-8243-69222715C59C" Win64="yes">
+          <Shortcut Id="ScreenLinkShortcut" Name="ScreenLink" Target="[INSTALLFOLDER]ScreenLink.exe" WorkingDirectory="INSTALLFOLDER" Icon="ScreenLink.ico"/>
+          <RegistryValue Root="HKCU" Key="Software\ScreenLink\Installer" Name="Shortcut" Type="integer" Value="1" KeyPath="yes"/>
+        </Component>
+      </Directory>
+      <Directory Id="DesktopFolder">
+        <Component Id="DesktopShortcut" Guid="05144C6C-BEA8-4ADC-8B79-99C9B7D57DA1" Win64="yes">
+          <Shortcut Id="ScreenLinkDesktopShortcut" Name="ScreenLink" Target="[INSTALLFOLDER]ScreenLink.exe" WorkingDirectory="INSTALLFOLDER" Icon="ScreenLink.ico"/>
+          <RegistryValue Root="HKCU" Key="Software\ScreenLink\Installer" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes"/>
+        </Component>
+      </Directory>
+      <Directory Id="System64Folder"/>
+    </Directory>
+    <Feature Id="Application" Title="ScreenLink" Level="1" Absent="disallow">
+      <ComponentGroupRef Id="Payload"/>
+      <ComponentRef Id="LoginPreference"/>
+    </Feature>
+    <Feature Id="StartMenuLink" Title="!(loc.StartShortcut)" Level="1">
+      <ComponentRef Id="StartShortcut"/>
+    </Feature>
+    <Feature Id="DesktopLink" Title="!(loc.DesktopShortcut)" Level="2">
+      <ComponentRef Id="DesktopShortcut"/>
+    </Feature>
+    <Property Id="INSTALLFOLDER" Secure="yes">
+      <RegistrySearch Id="InstalledDirectory" Root="HKCU" Key="Software\ScreenLink\Installer\Files" Name="INSTALLFOLDER" Type="raw" Win64="yes"/>
+    </Property>
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER"/>
+    <Property Id="STARTATLOGIN" Secure="yes"/>
+    <Property Id="StartMenuChoice" Value="1"/>
+    <Property Id="FOUNDSTARTMENU">
+      <RegistrySearch Id="FindStartMenu" Root="HKCU" Key="Software\ScreenLink\Installer" Name="Shortcut" Type="raw" Win64="yes"/>
+    </Property>
+    <Property Id="FOUNDDESKTOP">
+      <RegistrySearch Id="FindDesktop" Root="HKCU" Key="Software\ScreenLink\Installer" Name="DesktopShortcut" Type="raw" Win64="yes"/>
+    </Property>
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="!(loc.OpenNow)"/>
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1"/>
+    <Property Id="WixShellExecTarget" Value="[#$(var.ExecutableId)]"/>
+    <CustomAction Id="OpenScreenLink" BinaryKey="WixCA" DllEntry="WixShellExec" Impersonate="yes" Return="ignore"/>
+    <UIRef Id="WixUI_InstallDir"/>
+    <UIRef Id="WixUI_ErrorProgressText"/>
+    <UI>
+      <Dialog Id="OptionsDlg" Width="370" Height="270" Title="[ProductName]">
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="370" Height="44" TabSkip="no" Text="WixUI_Bmp_Banner"/>
+        <Control Id="Title" Type="Text" X="15" Y="8" Width="320" Height="15" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Title}!(loc.OptionsTitle)"/>
+        <Control Id="Account" Type="Text" X="25" Y="24" Width="310" Height="15" Transparent="yes" Text="!(loc.CurrentUser)"/>
+        <Control Id="BannerLine" Type="Line" X="0" Y="44" Width="370" Height="0"/>
+        <Control Id="StartMenu" Type="CheckBox" X="25" Y="66" Width="320" Height="16" Property="StartMenuChoice" CheckBoxValue="1" Text="!(loc.StartShortcut)"/>
+        <Control Id="Desktop" Type="CheckBox" X="25" Y="92" Width="320" Height="16" Property="DesktopChoice" CheckBoxValue="1" Text="!(loc.DesktopShortcut)"/>
+        <Control Id="Login" Type="CheckBox" X="25" Y="133" Width="320" Height="20" Property="STARTATLOGIN" CheckBoxValue="1" Text="!(loc.Login)">
+          <Condition Action="hide">REGISTEREDSTARTUP</Condition>
+        </Control>
+        <Control Id="ExistingLogin" Type="Text" X="25" Y="136" Width="320" Height="42" Hidden="yes" Text="!(loc.KeepLogin)">
+          <Condition Action="show">REGISTEREDSTARTUP</Condition>
+        </Control>
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0"/>
+        <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="!(loc.WixUIBack)">
+          <Publish Event="NewDialog" Value="InstallDirDlg">NOT WIX_UPGRADE_DETECTED</Publish>
+          <Publish Event="NewDialog" Value="WelcomeDlg">WIX_UPGRADE_DETECTED</Publish>
+        </Control>
+        <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="!(loc.WixUINext)">
+          <Publish Event="AddLocal" Value="StartMenuLink">StartMenuChoice</Publish>
+          <Publish Event="Remove" Value="StartMenuLink">NOT StartMenuChoice</Publish>
+          <Publish Event="AddLocal" Value="DesktopLink">DesktopChoice</Publish>
+          <Publish Event="Remove" Value="DesktopLink">NOT DesktopChoice</Publish>
+          <Publish Event="NewDialog" Value="VerifyReadyDlg">1</Publish>
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="!(loc.WixUICancel)">
+          <Publish Event="SpawnDialog" Value="CancelDlg">1</Publish>
+        </Control>
+      </Dialog>
+      <Publish Dialog="WelcomeDlg" Control="Next" Property="StartMenuChoice" Value="{}" Order="5">WIX_UPGRADE_DETECTED AND NOT FOUNDSTARTMENU AND NOT ChoicesInitialized</Publish>
+      <Publish Dialog="WelcomeDlg" Control="Next" Property="DesktopChoice" Value="1" Order="6">WIX_UPGRADE_DETECTED AND FOUNDDESKTOP AND NOT ChoicesInitialized</Publish>
+      <Publish Dialog="WelcomeDlg" Control="Next" Property="ChoicesInitialized" Value="1" Order="7">1</Publish>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" Order="10">NOT Installed AND NOT WIX_UPGRADE_DETECTED</Publish>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="OptionsDlg" Order="11">NOT Installed AND WIX_UPGRADE_DETECTED</Publish>
+      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="10">NOT Installed</Publish>
+      <Publish Dialog="InstallDirDlg" Control="Next" Event="NewDialog" Value="OptionsDlg" Order="10">NOT Installed AND (WIXUI_DONTVALIDATEPATH OR WIXUI_INSTALLDIR_VALID="1")</Publish>
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="OptionsDlg" Order="10">NOT Installed</Publish>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="OpenScreenLink" Order="1">NOT Installed AND WIXUI_EXITDIALOGOPTIONALCHECKBOX = "1"</Publish>
+    </UI>
+    <SetProperty Id="ARPINSTALLLOCATION" Value="[INSTALLFOLDER]" After="CostFinalize" Sequence="execute"/>
+    <!-- On full uninstall, remove only a startup entry belonging to this installed copy.
+         An upgrade reuses the entry. A separately registered portable copy keeps its own entry. -->
+    <Property Id="REGISTEREDSTARTUP">
+      <RegistrySearch Id="FindStartup" Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="ScreenLink" Type="raw" Win64="yes"/>
+    </Property>
+    <SetProperty Id="WindowStartup" Value="&quot;[INSTALLFOLDER]ScreenLink.exe&quot;" After="CostFinalize" Sequence="execute"/>
+    <SetProperty Id="TrayStartup" Value="&quot;[INSTALLFOLDER]ScreenLink.exe&quot; --tray" After="CostFinalize" Sequence="execute"/>
+    <CustomAction Id="RemoveOwnedStartup" Directory="System64Folder"
+                  ExeCommand="&quot;[System64Folder]reg.exe&quot; delete HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v ScreenLink /f /reg:64"
+                  Execute="immediate" Return="check"/>
+    <InstallExecuteSequence>
+      <Custom Action="RemoveOwnedStartup" After="InstallFinalize">REMOVE~="ALL" AND NOT UPGRADINGPRODUCTCODE AND (REGISTEREDSTARTUP ~= WindowStartup OR REGISTEREDSTARTUP ~= TrayStartup)</Custom>
+    </InstallExecuteSequence>
+  </Product>
+</Wix>

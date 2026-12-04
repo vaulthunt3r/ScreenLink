@@ -1,0 +1,30 @@
+[package]
+name = "kvm-compatibility"
+version = "0.7.16"
+edition = "2021"
+publish = false
+license = "MIT"
+description = "Native Rust LAN keyboard, mouse and clipboard sharing for Windows 7/10/11"
+
+[dependencies]
+rcgen = { version = "=0.13.2", default-features = false, features = ["crypto", "ring"] }
+ring = "=0.17.14"
+rustls = { version = "=0.23.46", default-features = false, features = ["ring", "std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+windows-sys = { version = "=0.59.0", features = [
+    "Win32_System_Diagnostics_Debug", "Win32_System_Registry", "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_System_LibraryLoader",
+    "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Controls", "Win32_UI_Controls_Dialogs",
+    "Win32_NetworkManagement_IpHelper", "Win32_NetworkManagement_Ndis", "Win32_Networking_WinSock",
+    "Win32_Storage_Xps", "Win32_System_StationsAndDesktops", "Win32_System_Threading",
+    "Win32_System_DataExchange", "Win32_System_Memory", "Win32_UI_Shell", "Win32_Security_Cryptography", "Win32_System_SystemInformation"
+] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+
+[profile.dev]
+panic = "abort"

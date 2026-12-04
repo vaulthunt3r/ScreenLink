@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WixLocalization xmlns="http://schemas.microsoft.com/wix/2006/localization" Culture="ru-ru" Codepage="1251">
+  <String Id="InstallMachine">Установить</String>
+  <String Id="MachineLocation">ScreenLink будет установлен для компьютера в [MachineFolder].</String>
+  <String Id="AdminLogin">Запускать от администратора при входе в Windows (в трей)</String>
+  <String Id="AdminHelp">Для учётной записи администратора и программ с повышенными правами, например Double Commander. Подтвердите установку один раз. При входе ScreenLink откроется в трее. Для первого запуска с повышенными правами потребуется однократно сопрячь компьютеры.</String>
+  <String Id="OpenInstalled">Запустить ScreenLink сейчас (в трей при запуске от администратора)</String>
+  <String Id="NewerVersion">Уже установлена более новая версия ScreenLink.</String>
+  <String Id="RequiresWindows">Для ScreenLink требуется 64-разрядная Windows 7 SP1 или новее.</String>
+  <String Id="OptionsTitle">Ярлыки и автозапуск</String>
+  <String Id="CurrentUser">Эти параметры действуют для вашей учётной записи Windows.</String>
+  <String Id="StartShortcut">Создать ярлык в меню «Пуск»</String>
+  <String Id="DesktopShortcut">Создать ярлык на рабочем столе</String>
+  <String Id="Login">Запускать ScreenLink в трее при входе в Windows</String>
+  <String Id="KeepLogin">Текущая запись автозагрузки сохранится. Изменить её можно в разделе «Общие» настроек ScreenLink.</String>
+  <String Id="OpenNow">Открыть окно ScreenLink сейчас</String>
+</WixLocalization>

@@ -1,0 +1,25 @@
+1 24 "setup/setup.manifest"
+101 ICON "app.ico"
+1 VERSIONINFO
+ FILEVERSION @NUMERIC@
+ PRODUCTVERSION @NUMERIC@
+ FILEOS 0x40004
+ FILETYPE 0x1
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "FileDescription", "ScreenLink Setup\0"
+            VALUE "FileVersion", "@VERSION@\0"
+            VALUE "InternalName", "ScreenLinkSetup\0"
+            VALUE "OriginalFilename", "ScreenLink-@VERSION@-x64-Setup.exe\0"
+            VALUE "ProductName", "ScreenLink\0"
+            VALUE "ProductVersion", "@VERSION@\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END
