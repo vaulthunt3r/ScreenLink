@@ -4,11 +4,11 @@ Use one mouse and keyboard across Windows PCs on the same LAN. Arrange the scree
 
 [Download for Windows x64](https://github.com/vaulthunt3r/ScreenLink/releases/latest) · [Watch the feature tour](https://vaulthunt3r.github.io/ScreenLink/#tour) · [Русская инструкция](checks/seamless-portable-readme.txt)
 
-[![Play the 64-second ScreenLink feature tour](docs/media/feature-tour-poster.png)](docs/media/feature-tour.mp4)
+https://github.com/user-attachments/assets/d270005b-c704-447f-9ef6-c9a4effa6618
 
 **In the video** · 0:05 pair two PCs · 0:14 arrange screens · 0:22 cross an edge · 0:31 copy and paste · 0:42 assign a shortcut or pause switching · 0:52 change the theme and language.
 
-[Watch with English or Russian captions](https://vaulthunt3r.github.io/ScreenLink/#tour) · [12-second switching demo](https://vaulthunt3r.github.io/ScreenLink/#demo)
+[Watch with English or Russian captions](https://vaulthunt3r.github.io/ScreenLink/#tour)
 
 ## Get connected
 
