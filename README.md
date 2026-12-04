@@ -2,9 +2,13 @@
 
 Use one mouse and keyboard across Windows PCs on the same LAN. Arrange the screens in desk order, hold **Shift** and move through an edge to reach the next PC. Release Shift to keep working there.
 
-[Download for Windows x64](https://github.com/vaulthunt3r/ScreenLink/releases/latest) · [Watch the 12-second demo](https://vaulthunt3r.github.io/ScreenLink/#demo) · [Русская инструкция](checks/seamless-portable-readme.txt)
+[Download for Windows x64](https://github.com/vaulthunt3r/ScreenLink/releases/latest) · [Watch the feature tour](https://vaulthunt3r.github.io/ScreenLink/#tour) · [Русская инструкция](checks/seamless-portable-readme.txt)
 
-[![ScreenLink showing three paired Windows PCs in a horizontal layout](docs/media/screenlink.png)](https://vaulthunt3r.github.io/ScreenLink/#demo)
+[![Play the 64-second ScreenLink feature tour](docs/media/feature-tour-poster.png)](docs/media/feature-tour.mp4)
+
+**In the video** · 0:05 pair two PCs · 0:14 arrange screens · 0:22 cross an edge · 0:31 copy and paste · 0:42 assign a shortcut or pause switching · 0:52 change the theme and language.
+
+[Watch with English or Russian captions](https://vaulthunt3r.github.io/ScreenLink/#tour) · [12-second switching demo](https://vaulthunt3r.github.io/ScreenLink/#demo)
 
 ## Get connected
 
@@ -14,6 +18,8 @@ Use one mouse and keyboard across Windows PCs on the same LAN. Arrange the scree
 4. Drag the screens into the order they sit on your desk. Hold **Shift**, move past the left or right edge, then release. **Ctrl+Alt+F12** returns control to the main PC.
 
 ## At your desk
+
+![ScreenLink showing three paired Windows PCs in a horizontal layout](docs/media/screenlink.png)
 
 | Action | How |
 | --- | --- |

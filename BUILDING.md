@@ -2,6 +2,8 @@
 
 Run these commands in **PowerShell 7** on a Windows x64 development machine. The Windows 7 target describes the computers that run the resulting EXE. The release uses static CRT linking and Windows subsystem 6.1.
 
+The application under `src/` is written in Rust and calls Win32 directly. Its TLS provider, `ring`, includes C and assembly code. The MSI also ships `ScreenLink.Startup.dll`, built from `setup/startup.cpp`, for elevated sign-in startup. PowerShell, Python and WiX handle build, validation and packaging.
+
 ## One-time tools
 
 1. Install Git and rustup. Install the pinned Rust host toolchain, including its library notices.
